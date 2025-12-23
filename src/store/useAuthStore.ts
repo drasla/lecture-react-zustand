@@ -1,10 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-interface User {
-    id: string;
+export interface User {
+    userId: string;
     email: string;
     name: string;
+    password: string;
 }
 
 interface AuthState {

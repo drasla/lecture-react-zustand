@@ -1,13 +1,10 @@
 import { useForm } from "react-hook-form";
-import { twMerge } from "tailwind-merge";
 import { Link, useNavigate } from "react-router";
+import { Input } from "../components/ui/Input.tsx";
+import { Button } from "../components/ui/Button.tsx";
+import type { User } from "../store/useAuthStore.ts";
 
-interface SignUpFormValues {
-    userId: string;
-    email: string;
-    name: string;
-    password: string;
-}
+interface SignUpFormValues extends User {}
 
 export default function SignUp() {
     const navigate = useNavigate();
@@ -39,7 +36,7 @@ export default function SignUp() {
         }
 
         // 3. 데이터 저장 (로컬스토리지에 추가)
-        const newUsers = [...existingUsers, data];
+        const newUsers: User[] = [...existingUsers, data];
         localStorage.setItem("mock_db_users", JSON.stringify(newUsers));
 
         alert("회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.");
@@ -52,99 +49,44 @@ export default function SignUp() {
                 <h2 className="text-2xl font-bold text-center text-text-default">Sign Up</h2>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium mb-1 text-text-default">
-                            ID
-                        </label>
-                        <input
-                            type="text"
-                            {...register("userId", { required: "아이디는 필수값입니다." })}
-                            className={twMerge(
-                                "w-full p-2 rounded border bg-background-default text-text-default outline-none transition-all",
-                                errors.userId
-                                    ? "border-error-main focus:ring-error-main"
-                                    : "border-divider focus:ring-primary-main focus:ring-2",
-                            )}
-                            placeholder="사용자명을 입력해주세요."
-                        />
-                        {errors.userId && (
-                            <p className="text-xs text-error-main mt-1">{errors.userId.message}</p>
-                        )}
-                    </div>
+                    <Input
+                        label="ID"
+                        placeholder="user_id"
+                        error={errors.userId}
+                        // Spread 문법 대신 registration prop으로 전달
+                        registration={register('userId', { required: '아이디를 입력해주세요.' })}
+                    />
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1 text-text-default">
-                            Email
-                        </label>
-                        <input
-                            type="email"
-                            {...register("email", {
-                                required: "이메일은 필수값입니다.",
-                                pattern: {
-                                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                    message: "올바른 이메일 형식이 아닙니다.",
-                                },
-                            })}
-                            className={twMerge(
-                                "w-full p-2 rounded border bg-background-default text-text-default outline-none transition-all",
-                                errors.email
-                                    ? "border-error-main focus:ring-error-main"
-                                    : "border-divider focus:ring-primary-main focus:ring-2",
-                            )}
-                            placeholder="이메일을 입력해주세요."
-                        />
-                        {errors.email && (
-                            <p className="text-xs text-error-main mt-1">{errors.email.message}</p>
-                        )}
-                    </div>
+                    <Input
+                        label="Email"
+                        type="email"
+                        placeholder="user@example.com"
+                        error={errors.email}
+                        registration={register('email', {
+                            required: '이메일을 입력해주세요.',
+                            pattern: {
+                                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                                message: '올바른 이메일 형식이 아닙니다.'
+                            }
+                        })}
+                    />
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1 text-text-default">
-                            Name
-                        </label>
-                        <input
-                            type="text"
-                            {...register("name", { required: "이름은 필수값입니다." })}
-                            className={twMerge(
-                                "w-full p-2 rounded border bg-background-default text-text-default outline-none transition-all",
-                                errors.name
-                                    ? "border-error-main focus:ring-error-main"
-                                    : "border-divider focus:ring-primary-main focus:ring-2",
-                            )}
-                            placeholder="이름을 입력해주세요."
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-error-main mt-1">{errors.name.message}</p>
-                        )}
-                    </div>
+                    <Input
+                        label="Name"
+                        placeholder="Gil Dong"
+                        error={errors.name}
+                        registration={register('name', { required: '이름을 입력해주세요.' })}
+                    />
 
-                    {/* 비밀번호 */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1 text-text-default">
-                            Password
-                        </label>
-                        <input
-                            type="password"
-                            {...register("password", {
-                                required: "비밀번호는 필수값입니다.",
-                                minLength: {
-                                    value: 4,
-                                    message: "비밀번호는 4자 이상이어야 합니다.",
-                                },
-                            })}
-                            className={twMerge(
-                                "w-full p-2 rounded border bg-background-default text-text-default outline-none transition-all",
-                                errors.password
-                                    ? "border-error-main focus:ring-error-main"
-                                    : "border-divider focus:ring-primary-main focus:ring-2",
-                            )}
-                        />
-                        {errors.password && (
-                            <p className="text-xs text-error-main mt-1">
-                                {errors.password.message}
-                            </p>
-                        )}
-                    </div>
+                    <Input
+                        label="Password"
+                        type="password"
+                        error={errors.password}
+                        registration={register('password', {
+                            required: '비밀번호를 입력해주세요.',
+                            minLength: { value: 4, message: '비밀번호는 4자 이상이어야 합니다.' }
+                        })}
+                    />
 
                     {/* 전체 에러 메시지 (중복 등) */}
                     {errors.root && (
@@ -153,14 +95,9 @@ export default function SignUp() {
                         </div>
                     )}
 
-                    <button
-                        type="submit"
-                        className={twMerge(
-                            "w-full py-2 px-4 rounded-md font-medium transition-colors shadow-sm mt-2",
-                            "bg-primary-main text-primary-contrastText hover:bg-primary-dark active:scale-[0.98]",
-                        )}>
+                    <Button type="submit" fullWidth className="mt-2">
                         Create Account
-                    </button>
+                    </Button>
                 </form>
 
                 <div className="text-center mt-4">
